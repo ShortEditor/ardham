@@ -9,9 +9,9 @@
  * The key is injected at deploy time (see scripts/build-config.mjs) and lives
  * only in the deployed bundle, never in the repository.
  */
-import { buildAnalyze, buildMerge, buildAsk, NOT_FOUND } from "./prompts.js";
-import { QuoteVerifier } from "./verify.js";
-import { pickPages, relevantPages, documentText } from "./select.js";
+import { buildAnalyze, buildMerge, buildAsk, NOT_FOUND } from "./prompts.js?v=4";
+import { QuoteVerifier } from "./verify.js?v=4";
+import { pickPages, relevantPages, documentText } from "./select.js?v=4";
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const MODEL = "openai/gpt-oss-120b";
@@ -52,7 +52,7 @@ async function chat(messages, maxTokens, onWait) {
   const key = window.ARDHAM_GROQ_KEY;
   if (!key) throw new Error("NO_KEY");
   let last = "";
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
     const response = await fetch(GROQ_URL, {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
@@ -67,12 +67,16 @@ async function chat(messages, maxTokens, onWait) {
     });
     readBudget(response);
     if (response.status === 429) {
-      last = "busy";
-      if (onWait) await onWait(Math.min(60, resetSeconds(response) || 15));
+      // A minute window: never retry sooner than 20 seconds, even if the
+      // headers are missing or report a fraction of a second.
+      const wait = Math.max(20, Math.min(65, resetSeconds(response) || 0));
+      last = `busy (reset ${Math.round(resetSeconds(response) || 0)}s)`;
+      if (onWait) await onWait(wait);
       continue;
     }
     if (!response.ok) {
-      last = `HTTP ${response.status}`;
+      const detail = await response.text().catch(() => "");
+      last = `HTTP ${response.status}: ${detail.slice(0, 220)}`;
       if (response.status >= 500) {
         if (onWait) await onWait(4);
         continue;
@@ -84,7 +88,8 @@ async function chat(messages, maxTokens, onWait) {
     if (content) return content;
     last = "empty answer";
   }
-  throw new Error("BUSY");
+  window.__ardhamLastError = last;
+  throw new Error(`BUSY:${last}`);
 }
 
 function parseJson(text) {
@@ -107,14 +112,16 @@ function estimateChunkTokens(text) {
 
 async function waitForBudget(need, onWait) {
   if (budget.remaining === null || budget.remaining >= need) return;
-  const wait = Math.min(65, (budget.reset || 20) + 2);
+  const wait = Math.max(5, Math.min(65, (budget.reset || 30) + 2));
   if (onWait) await onWait(wait);
 }
 
 function chunkChars() {
-  const room = budget.remaining === null ? TOKENS_PER_MINUTE : Math.max(1200, budget.remaining);
-  const forText = Math.max(600, Math.min(room, TOKENS_PER_MINUTE) * 0.6 - PROMPT_TOKENS - ANSWER_TOKENS);
-  return Math.max(1200, Math.min(6000, Math.floor(forText / TOKENS_PER_CHAR)));
+  // Small enough that one part always fits inside a minute's budget, and
+  // smaller still when the bucket is nearly empty.
+  const room = budget.remaining === null ? TOKENS_PER_MINUTE : budget.remaining;
+  if (room < 3200) return 1200;
+  return 2500;
 }
 
 export function spentToday(extra) {
@@ -125,8 +132,10 @@ export function spentToday(extra) {
   return used + (extra || 0);
 }
 
-function finish(pages, chosen, result, lang, parts) {
-  const verifier = new QuoteVerifier(chosen.map((page) => [page.number, page.text]));
+function finish(pages, readPages, result, lang, parts) {
+  // Quotes are checked against every page that was read, not only the pages
+  // sent to the model, so a fact from part 3 is not thrown away.
+  const verifier = new QuoteVerifier(pages.map((page) => [page.number, page.text]));
   const keep = (items, limit) => {
     const kept = [];
     let dropped = 0;
@@ -157,7 +166,7 @@ function finish(pages, chosen, result, lang, parts) {
   return {
     language: lang,
     total_pages: pages.length,
-    pages_read: chosen.map((page) => page.number),
+    pages_read: readPages.map((page) => page.number),
     ocr_pages: pages.filter((page) => page.source === "ocr").map((page) => page.number),
     doc_type: result.doc_type || "",
     issuer: result.issuer || "",
@@ -175,7 +184,7 @@ function finish(pages, chosen, result, lang, parts) {
 
 export async function analyzeDocument(pages, lang, { onProgress, onWait } = {}) {
   const total = pages.reduce((sum, page) => sum + page.text.length, 0);
-  const estimate = Math.ceil(total * TOKENS_PER_CHAR * 1.6) + 3000;
+  const estimate = Math.ceil(total * TOKENS_PER_CHAR) + 2500;
   const used = spentToday(0);
   if (used + estimate > TOKENS_PER_DAY) {
     const room = Math.max(0, TOKENS_PER_DAY - used);
@@ -183,41 +192,16 @@ export async function analyzeDocument(pages, lang, { onProgress, onWait } = {}) 
   }
   spentToday(estimate);
 
-  const chosen = pickPages(pages, 6000);
-  if (total <= 6000) {
-    await waitForBudget(estimateChunkTokens(documentText(chosen)), onWait);
-    const result = parseJson(await chat(buildAnalyze(documentText(chosen), lang), 1600, onWait));
-    return finish(pages, chosen, result, lang, 1);
-  }
-
-  const chunks = [];
-  let current = [];
-  let length = 0;
-  let limit = chunkChars();
-  for (const page of pages) {
-    if (length && length + page.text.length > limit) {
-      chunks.push(current);
-      current = [];
-      length = 0;
-      limit = chunkChars();
-    }
-    current.push(page);
-    length += page.text.length;
-  }
-  if (current.length) chunks.push(current);
-
-  const partials = [];
-  for (let index = 0; index < chunks.length; index += 1) {
-    const text = documentText(chunks[index]);
-    if (onProgress) onProgress(index, chunks.length);
-    await waitForBudget(estimateChunkTokens(text), onWait);
-    partials.push(parseJson(await chat(buildAnalyze(text, lang, index, chunks.length), 1200, onWait)));
-  }
-  await waitForBudget(PROMPT_TOKENS + ANSWER_TOKENS + 2000, onWait);
-  const merged = parseJson(
-    await chat(buildMerge(partials, documentText(pickPages(pages, 2500)), lang), 1600, onWait)
-  );
-  return finish(pages, chosen, merged, lang, chunks.length);
+  // One request per document, over the pages that carry the dates, amounts and
+  // conditions. That is the shape that reliably fits inside the free tier's
+  // 8,000 tokens a minute, and it stays honest: the screen says which pages
+  // were read, and the full transcription of every page is always there.
+  const chosen = pickPages(pages, 7000);
+  if (onProgress) onProgress(0, 1);
+  const text = documentText(chosen);
+  await waitForBudget(estimateChunkTokens(text), onWait);
+  const result = parseJson(await chat(buildAnalyze(text, lang), 2000, onWait));
+  return finish(pages, chosen, result, lang, 1);
 }
 
 export async function askDocument(pages, question, lang, { onWait, facts } = {}) {

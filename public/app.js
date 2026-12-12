@@ -1,5 +1,5 @@
-import { extractFile } from "./extract.js";
-import { analyzeDocument, askDocument, hasKey } from "./ai.js";
+import { extractFile } from "./extract.js?v=4";
+import { analyzeDocument, askDocument, hasKey } from "./ai.js?v=4";
 
 const UI = {
   te: {
@@ -171,13 +171,14 @@ async function upload(files) {
     const data = await runAnalysis(pages);
     clearInterval(setBusy._timer);
     data.doc_id = Date.now().toString(36);
-    data.filename = files.map((file) => file.name).join(", ");
+    data.filename = Array.from(files).map((file) => file.name).join(", ");
     state.doc = data;
     renderDoc(data);
     show("result");
   } catch (error) {
     clearInterval(setBusy._timer);
     show("upload");
+    window.__ardhamLastError = String((error && error.message) || error);
     toast(friendlyError(error), 6000);
   }
 }
@@ -371,7 +372,7 @@ async function ask(question) {
 function friendlyError(error) {
   const message = String((error && error.message) || "");
   if (message === "NO_KEY") return t("errors").noKey;
-  if (message === "BUSY") return t("errors").busy;
+  if (message.startsWith("BUSY")) return t("errors").busy;
   if (message.startsWith("DAY_CAP:")) return t("errors").dayCap(Number(message.split(":")[1]) || 0);
   if (message === "BAD_JSON") return t("errors").generic;
   return message || t("errors").generic;
@@ -428,6 +429,7 @@ async function reanalyze() {
   } catch (error) {
     clearInterval(setBusy._timer);
     show("result");
+    window.__ardhamLastError = String((error && error.message) || error);
     toast(friendlyError(error), 6000);
   }
 }
