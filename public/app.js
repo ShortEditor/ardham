@@ -1,4 +1,5 @@
 import { extractFile } from "./extract.js";
+import { analyzeDocument, askDocument, hasKey } from "./ai.js";
 
 const UI = {
   te: {
@@ -23,7 +24,7 @@ const UI = {
     ocrNote: "ఫోటో నుంచి OCR ద్వారా చదివాము", notFoundNote: (n) => `${n} అంశాలు పత్రంలో నిర్ధారించలేక తీసేశాము.`,
     quoteFrom: (p) => `పత్రం నుంచి · పేజీ ${p}`, you: "మీరు",
     suggestions: ["నేను ఎంత కట్టాలి?", "చివరి తేదీ ఏమిటి?", "నేను ఏమి చేయాలి?"],
-    errors: { generic: "ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి.", busy: "సర్వర్ బిజీగా ఉంది. కొన్ని సెకన్ల తర్వాత మళ్లీ ప్రయత్నించండి.", big: "ఫైల్ చాలా పెద్దది." },
+    errors: { generic: "ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి.", busy: "AI కొంచెం బిజీగా ఉంది, వేచి ఉండండి", big: "ఫైల్ చాలా పెద్దది.", dayCap: (n) => `ఈ రోజు AI పరిమితి దాదాపు అయిపోయింది. ఇప్పుడు దాదాపు ${n} పేజీల పత్రం వరకు చదవగలము.`, noKey: "AI కీ సెట్ చేయలేదు. నిర్వాహకుడిని సంప్రదించండి." },
     listening: "చదువుతోంది…", listenFallback: "ఫోన్ వాయిస్‌తో చదువుతోంది…", noAudio: "వాయిస్ అందుబాటులో లేదు.",
     deleted: "అంతా తొలగించాము.", noDeadline: "క్యాలెండర్‌కు పెట్టడానికి తేదీ కనబడలేదు."
   },
@@ -49,7 +50,7 @@ const UI = {
     ocrNote: "Read from a photo with OCR", notFoundNote: (n) => `${n} items could not be confirmed in the document and were removed.`,
     quoteFrom: (p) => `From the document · page ${p}`, you: "You",
     suggestions: ["How much do I have to pay?", "What is the last date?", "What do I need to do?"],
-    errors: { generic: "Something went wrong. Please try again.", busy: "The server is busy. Try again in a few seconds.", big: "That file is too big." },
+    errors: { generic: "Something went wrong. Please try again.", busy: "The AI is busy, waiting", big: "That file is too big.", dayCap: (n) => `Today's AI limit is nearly used up. Right now we can read a document of about ${n} pages.`, noKey: "The AI key is not set on this deployment." },
     listening: "Reading out loud…", listenFallback: "Reading with the phone voice…", noAudio: "No voice available.",
     deleted: "Everything deleted.", noDeadline: "No date found to add."
   },
@@ -75,7 +76,7 @@ const UI = {
     ocrNote: "फोटो से OCR द्वारा पढ़ा", notFoundNote: (n) => `${n} बातें कागज़ में नहीं मिलीं, हटा दी गईं।`,
     quoteFrom: (p) => `कागज़ से · पेज ${p}`, you: "आप",
     suggestions: ["मुझे कितना देना है?", "आखिरी तारीख क्या है?", "मुझे क्या करना है?"],
-    errors: { generic: "कुछ गड़बड़ हुई। फिर कोशिश करें।", busy: "सर्वर व्यस्त है। कुछ सेकंड बाद कोशिश करें।", big: "फ़ाइल बहुत बड़ी है।" },
+    errors: { generic: "कुछ गड़बड़ हुई। फिर कोशिश करें।", busy: "AI थोड़ा व्यस्त है, रुकिए", big: "फ़ाइल बहुत बड़ी है।", dayCap: (n) => `आज की AI सीमा लगभग खत्म है। अभी हम लगभग ${n} पेज का कागज़ पढ़ सकते हैं।`, noKey: "इस साइट पर AI कुंजी सेट नहीं है।" },
     listening: "पढ़ रहे हैं…", listenFallback: "फोन की आवाज़ से पढ़ रहे हैं…", noAudio: "आवाज़ उपलब्ध नहीं।",
     deleted: "सब मिटा दिया।", noDeadline: "कैलेंडर में डालने की तारीख नहीं मिली।"
   }
@@ -167,7 +168,7 @@ async function upload(files) {
     if (!readable.length) throw new Error(t("errors").generic);
     state.pages = pages;
     $("#loadHint").textContent = t("step3");
-    const data = await postWithRetry("/api/analyze", { pages, lang: state.lang });
+    const data = await runAnalysis(pages);
     clearInterval(setBusy._timer);
     data.doc_id = Date.now().toString(36);
     data.filename = files.map((file) => file.name).join(", ");
@@ -177,13 +178,31 @@ async function upload(files) {
   } catch (error) {
     clearInterval(setBusy._timer);
     show("upload");
-    const message = String(error.message || "");
-    const busy = /busy|429|rate/i.test(message);
-    toast(busy ? t("errors").busy : (message || t("errors").generic), 5200);
+    toast(friendlyError(error), 6000);
   }
 }
 
-async function postWithRetry(url, payload, tries = 3) {
+function countdown(text) {
+  let left = Math.max(1, Math.ceil(text));
+  return new Promise((resolve) => {
+    const tick = () => {
+      $("#loadHint").textContent = `${t("errors").busy} (${left}s)`;
+      left -= 1;
+      if (left < 0) resolve();
+      else setTimeout(tick, 1000);
+    };
+    tick();
+  });
+}
+
+async function runAnalysis(pages) {
+  return analyzeDocument(pages, state.lang, {
+    onProgress: (index, count) => { $("#loadHint").textContent = `${t("step2")} (${index + 1}/${count})`; },
+    onWait: (seconds) => countdown(seconds)
+  });
+}
+
+async function postWithRetry(url, payload, tries = 6) {
   for (let attempt = 1; attempt <= tries; attempt += 1) {
     const response = await fetch(url, {
       method: "POST",
@@ -193,9 +212,8 @@ async function postWithRetry(url, payload, tries = 3) {
     const data = await response.json().catch(() => ({}));
     if (response.ok) return data;
     const wait = Number(data.retry_after || 0);
-    if (response.status === 503 && wait && attempt < tries) {
-      $("#loadHint").textContent = t("errors").busy;
-      await new Promise((resolve) => setTimeout(resolve, Math.min(35, wait + 1) * 1000));
+    if ((response.status === 503 || response.status === 502 || response.status === 504) && attempt < tries) {
+      await countdown(wait || 6);
       continue;
     }
     throw new Error(data.error || data.detail || t("errors").generic);
@@ -339,18 +357,24 @@ async function ask(question) {
   log.appendChild(block);
   block.scrollIntoView({ behavior: "smooth", block: "nearest" });
   try {
-    const response = await fetch("/api/ask", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pages: state.pages, question, lang: state.lang, facts: (state.doc.key_facts || []).map((f) => ({ label: f.label, value: f.value, page: f.page })) })
+    const data = await askDocument(state.pages, question, state.lang, {
+      onWait: (seconds) => { block.querySelector(".a").textContent = `${t("errors").busy} (${Math.ceil(seconds)}s)`; },
+      facts: (state.doc.key_facts || []).map((f) => ({ label: f.label, value: f.value, page: f.page }))
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || data.detail || t("errors").generic);
     block.classList.toggle("notfound", !data.found);
     block.innerHTML = `<div class="q">${escapeHtml(question)}</div><div class="a">${escapeHtml(data.answer)}</div>${data.found ? quoteBlock(data) : ""}`;
   } catch (error) {
-    block.querySelector(".a").textContent = error.message || t("errors").generic;
+    block.querySelector(".a").textContent = friendlyError(error);
   }
+}
+
+function friendlyError(error) {
+  const message = String((error && error.message) || "");
+  if (message === "NO_KEY") return t("errors").noKey;
+  if (message === "BUSY") return t("errors").busy;
+  if (message.startsWith("DAY_CAP:")) return t("errors").dayCap(Number(message.split(":")[1]) || 0);
+  if (message === "BAD_JSON") return t("errors").generic;
+  return message || t("errors").generic;
 }
 
 function parseDate(value) {
@@ -394,7 +418,7 @@ async function reanalyze() {
   setBusy(true);
   $("#loadHint").textContent = t("step3");
   try {
-    const data = await postWithRetry("/api/analyze", { pages: state.pages, lang: state.lang });
+    const data = await runAnalysis(state.pages);
     clearInterval(setBusy._timer);
     data.doc_id = state.doc ? state.doc.doc_id : Date.now().toString(36);
     data.filename = state.doc ? state.doc.filename : "";
@@ -404,7 +428,7 @@ async function reanalyze() {
   } catch (error) {
     clearInterval(setBusy._timer);
     show("result");
-    toast(String(error.message || t("errors").generic), 5200);
+    toast(friendlyError(error), 6000);
   }
 }
 

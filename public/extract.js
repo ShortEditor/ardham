@@ -92,10 +92,15 @@ export async function extractPdf(file, onProgress) {
     onProgress(`పేజీ ${index} / ${pdf.numPages}`);
     const page = await pdf.getPage(index);
     const content = await page.getTextContent();
+    // Rebuild lines from the text items: a jump in the vertical position is a
+    // new line, everything else is a space on the same line.
     let text = "";
+    let lastY = null;
     for (const item of content.items) {
-      text += item.str || "";
-      text += item.hasEOL ? "\n" : " ";
+      const y = Array.isArray(item.transform) ? item.transform[5] : null;
+      const newLine = item.hasEOL || (lastY !== null && y !== null && Math.abs(y - lastY) > 2);
+      text += (text && newLine ? "\n" : text ? " " : "") + (item.str || "");
+      if (y !== null) lastY = y;
     }
     text = clean(text);
     let source = "text";

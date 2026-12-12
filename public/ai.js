@@ -1,0 +1,235 @@
+/**
+ * The model calls, made from the browser.
+ *
+ * There is no serverless function in this path on purpose: a Netlify function
+ * is cut off after about ten seconds, and a long document needs several model
+ * calls. Here the page can pace itself against the real rate-limit headers
+ * that Groq returns with every answer.
+ *
+ * The key is injected at deploy time (see scripts/build-config.mjs) and lives
+ * only in the deployed bundle, never in the repository.
+ */
+import { buildAnalyze, buildMerge, buildAsk, NOT_FOUND } from "./prompts.js";
+import { QuoteVerifier } from "./verify.js";
+import { pickPages, relevantPages, documentText } from "./select.js";
+
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const MODEL = "openai/gpt-oss-120b";
+const TOKENS_PER_MINUTE = 8000;
+const TOKENS_PER_DAY = 200000;
+const TOKENS_PER_CHAR = 0.32;
+const PROMPT_TOKENS = 900;
+const ANSWER_TOKENS = 1200;
+
+const budget = { remaining: null, reset: null };
+
+export function hasKey() {
+  return Boolean(window.ARDHAM_GROQ_KEY);
+}
+
+function resetSeconds(response) {
+  for (const header of ["x-ratelimit-reset-tokens", "retry-after", "x-ratelimit-reset-requests"]) {
+    const raw = response.headers.get(header);
+    if (!raw) continue;
+    if (/^[\d.]+$/.test(raw.trim())) return Number(raw);
+    let total = 0;
+    for (const [, amount, unit] of raw.matchAll(/([\d.]+)(ms|s|m|h)/g)) {
+      total += Number(amount) * { ms: 0.001, s: 1, m: 60, h: 3600 }[unit];
+    }
+    if (total) return total;
+  }
+  return 0;
+}
+
+function readBudget(response) {
+  const remaining = response.headers.get("x-ratelimit-remaining-tokens");
+  if (remaining !== null) budget.remaining = Number(remaining);
+  const reset = response.headers.get("x-ratelimit-reset-tokens");
+  if (reset !== null) budget.reset = Math.ceil(resetSeconds(response));
+}
+
+async function chat(messages, maxTokens, onWait) {
+  const key = window.ARDHAM_GROQ_KEY;
+  if (!key) throw new Error("NO_KEY");
+  let last = "";
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const response = await fetch(GROQ_URL, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: MODEL,
+        messages,
+        temperature: 0.2,
+        max_tokens: maxTokens,
+        response_format: { type: "json_object" },
+        reasoning_effort: "low",
+      }),
+    });
+    readBudget(response);
+    if (response.status === 429) {
+      last = "busy";
+      if (onWait) await onWait(Math.min(60, resetSeconds(response) || 15));
+      continue;
+    }
+    if (!response.ok) {
+      last = `HTTP ${response.status}`;
+      if (response.status >= 500) {
+        if (onWait) await onWait(4);
+        continue;
+      }
+      throw new Error(`AI error (${last})`);
+    }
+    const data = await response.json();
+    const content = data?.choices?.[0]?.message?.content;
+    if (content) return content;
+    last = "empty answer";
+  }
+  throw new Error("BUSY");
+}
+
+function parseJson(text) {
+  let clean = String(text || "").trim();
+  if (clean.startsWith("```")) clean = clean.replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "");
+  const start = clean.indexOf("{");
+  const end = clean.lastIndexOf("}");
+  if (start === -1 || end <= start) throw new Error("BAD_JSON");
+  const blob = clean.slice(start, end + 1);
+  try {
+    return JSON.parse(blob);
+  } catch {
+    return JSON.parse(blob.replace(/,\s*([}\]])/g, "$1"));
+  }
+}
+
+function estimateChunkTokens(text) {
+  return Math.ceil(text.length * TOKENS_PER_CHAR) + PROMPT_TOKENS + ANSWER_TOKENS;
+}
+
+async function waitForBudget(need, onWait) {
+  if (budget.remaining === null || budget.remaining >= need) return;
+  const wait = Math.min(65, (budget.reset || 20) + 2);
+  if (onWait) await onWait(wait);
+}
+
+function chunkChars() {
+  const room = budget.remaining === null ? TOKENS_PER_MINUTE : Math.max(1200, budget.remaining);
+  const forText = Math.max(600, Math.min(room, TOKENS_PER_MINUTE) * 0.6 - PROMPT_TOKENS - ANSWER_TOKENS);
+  return Math.max(1200, Math.min(6000, Math.floor(forText / TOKENS_PER_CHAR)));
+}
+
+export function spentToday(extra) {
+  const day = new Date().toISOString().slice(0, 10);
+  const saved = JSON.parse(localStorage.getItem("ardham.tokens") || "{}");
+  const used = saved.day === day ? saved.tokens : 0;
+  localStorage.setItem("ardham.tokens", JSON.stringify({ day, tokens: used + (extra || 0) }));
+  return used + (extra || 0);
+}
+
+function finish(pages, chosen, result, lang, parts) {
+  const verifier = new QuoteVerifier(chosen.map((page) => [page.number, page.text]));
+  const keep = (items, limit) => {
+    const kept = [];
+    let dropped = 0;
+    for (const item of items || []) {
+      if (!item || typeof item !== "object") continue;
+      const quote = String(item.quote || "").trim();
+      const hit = quote ? verifier.locate(quote) : null;
+      if (!hit) {
+        dropped += 1;
+        continue;
+      }
+      kept.push({ ...item, quote, page: hit.page, quote_confidence: hit.score });
+      if (kept.length >= limit) break;
+    }
+    return { kept, dropped };
+  };
+  const facts = keep(result.key_facts, 10);
+  const risks = keep(result.risks, 6);
+  const checklist = (result.checklist || [])
+    .slice(0, 6)
+    .filter((step) => step && String(step.step || "").trim())
+    .map((step) => ({
+      step: String(step.step).trim(),
+      deadline: String(step.deadline || "").trim(),
+      page: Number(step.page) || 0,
+    }));
+
+  return {
+    language: lang,
+    total_pages: pages.length,
+    pages_read: chosen.map((page) => page.number),
+    ocr_pages: pages.filter((page) => page.source === "ocr").map((page) => page.number),
+    doc_type: result.doc_type || "",
+    issuer: result.issuer || "",
+    doc_date: result.doc_date || "",
+    summary: result.summary || "",
+    summary_simple: result.summary_simple || "",
+    key_facts: facts.kept,
+    checklist,
+    risks: risks.kept,
+    when_to_ask_professional: result.when_to_ask_professional || "",
+    dropped_quotes: facts.dropped + risks.dropped,
+    parts,
+  };
+}
+
+export async function analyzeDocument(pages, lang, { onProgress, onWait } = {}) {
+  const total = pages.reduce((sum, page) => sum + page.text.length, 0);
+  const estimate = Math.ceil(total * TOKENS_PER_CHAR * 1.6) + 3000;
+  const used = spentToday(0);
+  if (used + estimate > TOKENS_PER_DAY) {
+    const room = Math.max(0, TOKENS_PER_DAY - used);
+    throw new Error(`DAY_CAP:${Math.floor(room / (TOKENS_PER_CHAR * 1.6) / 900)}`);
+  }
+  spentToday(estimate);
+
+  const chosen = pickPages(pages, 6000);
+  if (total <= 6000) {
+    await waitForBudget(estimateChunkTokens(documentText(chosen)), onWait);
+    const result = parseJson(await chat(buildAnalyze(documentText(chosen), lang), 1600, onWait));
+    return finish(pages, chosen, result, lang, 1);
+  }
+
+  const chunks = [];
+  let current = [];
+  let length = 0;
+  let limit = chunkChars();
+  for (const page of pages) {
+    if (length && length + page.text.length > limit) {
+      chunks.push(current);
+      current = [];
+      length = 0;
+      limit = chunkChars();
+    }
+    current.push(page);
+    length += page.text.length;
+  }
+  if (current.length) chunks.push(current);
+
+  const partials = [];
+  for (let index = 0; index < chunks.length; index += 1) {
+    const text = documentText(chunks[index]);
+    if (onProgress) onProgress(index, chunks.length);
+    await waitForBudget(estimateChunkTokens(text), onWait);
+    partials.push(parseJson(await chat(buildAnalyze(text, lang, index, chunks.length), 1200, onWait)));
+  }
+  await waitForBudget(PROMPT_TOKENS + ANSWER_TOKENS + 2000, onWait);
+  const merged = parseJson(
+    await chat(buildMerge(partials, documentText(pickPages(pages, 2500)), lang), 1600, onWait)
+  );
+  return finish(pages, chosen, merged, lang, chunks.length);
+}
+
+export async function askDocument(pages, question, lang, { onWait, facts } = {}) {
+  const chosen = relevantPages(question, pages, 3, 7000, facts || []);
+  const text = documentText(chosen);
+  await waitForBudget(estimateChunkTokens(text), onWait);
+  const result = parseJson(await chat(buildAsk(question, text, lang), 700, onWait));
+  const verifier = new QuoteVerifier(pages.map((page) => [page.number, page.text]));
+  const quote = String(result.quote || "").trim();
+  const hit = quote ? verifier.locate(quote) : null;
+  if (!result.found || !hit || !String(result.answer || "").trim()) {
+    return { found: false, answer: NOT_FOUND[lang] || NOT_FOUND.en, quote: "", page: 0 };
+  }
+  return { found: true, answer: String(result.answer).trim(), quote, page: hit.page, quote_confidence: hit.score };
+}
