@@ -11,6 +11,8 @@ const UI = {
     working: "పత్రాన్ని చదువుతున్నాము…", step1: "పేజీలను చదవడం", step2: "తేదీలు, మొత్తాలు, షరతులు వెతకడం", step3: "సులభమైన భాషలో రాయడం",
     listenTitle: "వినండి", listenSub: "సులభమైన భాషలో చదివి వినిపిస్తాము", stop: "ఆపు",
     summaryTitle: "సులభమైన వివరణ", simpleMode: "చాలా సులభం",
+    simpleTitle: "చాలా సులభమైన మాటల్లో", transcriptTitle: "పత్రం పూర్తి పాఠ్యం", showText: "చూపించు", hideText: "దాచు",
+    transcriptMeta: (n, chars) => `${n} పేజీలు · ${chars} అక్షరాలు`,
     factsTitle: "ముఖ్యమైన విషయాలు", checklistTitle: "మీరు చేయవలసిన పనులు",
     addCalendar: "గడువును క్యాలెండర్‌లో పెట్టండి", risksTitle: "జాగ్రత్త పదాలు",
     askTitle: "పత్రం గురించి అడగండి", askPlaceholder: "ఉదా: నేను ఎంత కట్టాలి?", askSend: "అడగండి",
@@ -35,6 +37,8 @@ const UI = {
     working: "Reading the document…", step1: "Reading the pages", step2: "Finding dates, amounts and conditions", step3: "Writing it in simple words",
     listenTitle: "Listen", listenSub: "Read out loud in simple language", stop: "Stop",
     summaryTitle: "What it says", simpleMode: "Very simple",
+    simpleTitle: "In the simplest words", transcriptTitle: "The full text of the document", showText: "Show", hideText: "Hide",
+    transcriptMeta: (n, chars) => `${n} pages · ${chars} characters`,
     factsTitle: "What matters", checklistTitle: "What you need to do",
     addCalendar: "Add the deadline to my calendar", risksTitle: "Watch out for",
     askTitle: "Ask about the document", askPlaceholder: "e.g. How much do I have to pay?", askSend: "Ask",
@@ -59,6 +63,8 @@ const UI = {
     working: "कागज़ पढ़ रहे हैं…", step1: "पेज पढ़ना", step2: "तारीखें, रकम और शर्तें ढूँढना", step3: "आसान भाषा में लिखना",
     listenTitle: "सुनिए", listenSub: "आसान भाषा में पढ़कर सुनाएँगे", stop: "रोकें",
     summaryTitle: "आसान भाषा में", simpleMode: "बहुत आसान",
+    simpleTitle: "सबसे आसान शब्दों में", transcriptTitle: "कागज़ का पूरा पाठ", showText: "दिखाइए", hideText: "छिपाइए",
+    transcriptMeta: (n, chars) => `${n} पेज · ${chars} अक्षर`,
     factsTitle: "ज़रूरी बातें", checklistTitle: "आपको क्या करना है",
     addCalendar: "तारीख कैलेंडर में डालें", risksTitle: "ध्यान रखें",
     askTitle: "कागज़ के बारे में पूछिए", askPlaceholder: "जैसे: मुझे कितना देना है?", askSend: "पूछिए",
@@ -74,6 +80,23 @@ const UI = {
     deleted: "सब मिटा दिया।", noDeadline: "कैलेंडर में डालने की तारीख नहीं मिली।"
   }
 };
+
+
+const EXTRA_UI = {
+  ta: { uploadTitle: "ஆவணத்தைக் காட்டுங்கள்", pick: "புகைப்படம் அல்லது PDF தேர்ந்தெடுக்கவும்", pickHint: "PDF, JPG அல்லது PNG · 2 பக்கங்கள் அல்லது அதற்கு மேல் · 25MB வரை", explainIn: "எந்த மொழியில் விளக்க வேண்டும்?", orSample: "அல்லது ஒரு மாதிரி ஆவணத்துடன் முயற்சிக்கவும்:", listenTitle: "கேளுங்கள்", listenSub: "எளிய மொழியில் படித்துக் காட்டுகிறோம்", summaryTitle: "எளிய விளக்கம்", factsTitle: "முக்கிய விஷயங்கள்", checklistTitle: "நீங்கள் செய்ய வேண்டியவை", risksTitle: "கவனிக்க வேண்டியவை", askTitle: "ஆவணத்தைப் பற்றிக் கேளுங்கள்", askSend: "கேள்", adviceTitle: "இது ஆலோசனை அல்ல", newDoc: "புதிய ஆவணம்", deleteAll: "அனைத்தையும் நீக்கு", stop: "நிறுத்து", privacy: "நீங்கள் அனுமதிக்காவிட்டால் ஆவணத்தை நாங்கள் சேமிக்க மாட்டோம்." },
+  kn: { uploadTitle: "ದಾಖಲೆಯನ್ನು ತೋರಿಸಿ", pick: "ಫೋಟೋ ಅಥವಾ PDF ಆಯ್ಕೆಮಾಡಿ", pickHint: "PDF, JPG ಅಥವಾ PNG · 2 ಪುಟಗಳು ಅಥವಾ ಹೆಚ್ಚು · 25MB ವರೆಗೆ", explainIn: "ಯಾವ ಭಾಷೆಯಲ್ಲಿ ವಿವರಿಸಬೇಕು?", orSample: "ಅಥವಾ ಮಾದರಿ ದಾಖಲೆಯೊಂದಿಗೆ ಪ್ರಯತ್ನಿಸಿ:", listenTitle: "ಕೇಳಿ", listenSub: "ಸರಳ ಭಾಷೆಯಲ್ಲಿ ಓದಿ ಹೇಳುತ್ತೇವೆ", summaryTitle: "ಸರಳ ವಿವರಣೆ", factsTitle: "ಮುಖ್ಯ ವಿಷಯಗಳು", checklistTitle: "ನೀವು ಮಾಡಬೇಕಾದದ್ದು", risksTitle: "ಗಮನಿಸಿ", askTitle: "ದಾಖಲೆಯ ಬಗ್ಗೆ ಕೇಳಿ", askSend: "ಕೇಳಿ", adviceTitle: "ಇದು ಸಲಹೆ ಅಲ್ಲ", newDoc: "ಹೊಸ ದಾಖಲೆ", deleteAll: "ಎಲ್ಲವನ್ನೂ ಅಳಿಸಿ", stop: "ನಿಲ್ಲಿಸಿ", privacy: "ನೀವು ಅನುಮತಿಸದಿದ್ದರೆ ನಾವು ದಾಖಲೆಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ." },
+  ml: { uploadTitle: "രേഖ കാണിക്കുക", pick: "ഫോട്ടോ അല്ലെങ്കിൽ PDF തിരഞ്ഞെടുക്കുക", pickHint: "PDF, JPG അല്ലെങ്കിൽ PNG · 2 പേജോ അതിൽ കൂടുതലോ · 25MB വരെ", explainIn: "ഏത് ഭാഷയിൽ വിശദീകരിക്കണം?", orSample: "അല്ലെങ്കിൽ ഒരു മാതൃകാ രേഖ ഉപയോഗിച്ച് നോക്കുക:", listenTitle: "കേൾക്കുക", listenSub: "ലളിതമായ ഭാഷയിൽ വായിച്ചു കേൾപ്പിക്കാം", summaryTitle: "ലളിതമായ വിശദീകരണം", factsTitle: "പ്രധാന കാര്യങ്ങൾ", checklistTitle: "നിങ്ങൾ ചെയ്യേണ്ടത്", risksTitle: "ശ്രദ്ധിക്കുക", askTitle: "രേഖയെക്കുറിച്ച് ചോദിക്കുക", askSend: "ചോദിക്കുക", adviceTitle: "ഇത് ഉപദേശമല്ല", newDoc: "പുതിയ രേഖ", deleteAll: "എല്ലാം മായ്ക്കുക", stop: "നിർത്തുക", privacy: "നിങ്ങൾ അനുവദിക്കാതെ ഞങ്ങൾ രേഖ സൂക്ഷിക്കുന്നില്ല." },
+  mr: { uploadTitle: "कागदपत्र दाखवा", pick: "फोटो किंवा PDF निवडा", pickHint: "PDF, JPG किंवा PNG · 2 पाने किंवा जास्त · 25MB पर्यंत", explainIn: "कोणत्या भाषेत समजावून सांगायचे?", orSample: "किंवा नमुना कागदपत्रासह प्रयत्न करा:", listenTitle: "ऐका", listenSub: "सोप्या भाषेत वाचून दाखवतो", summaryTitle: "सोपी माहिती", factsTitle: "महत्त्वाच्या गोष्टी", checklistTitle: "तुम्हाला काय करायचे आहे", risksTitle: "लक्ष द्या", askTitle: "कागदपत्राबद्दल विचारा", askSend: "विचारा", adviceTitle: "हे सल्ला नाही", newDoc: "नवीन कागदपत्र", deleteAll: "सर्व हटवा", stop: "थांबा", privacy: "तुमची परवानगी नसेल तर आम्ही कागदपत्र ठेवत नाही." },
+  bn: { uploadTitle: "নথিটি দেখান", pick: "ছবি বা PDF বেছে নিন", pickHint: "PDF, JPG বা PNG · ২ পাতা বা বেশি · 25MB পর্যন্ত", explainIn: "কোন ভাষায় বোঝাব?", orSample: "অথবা একটি নমুনা নথি দিয়ে চেষ্টা করুন:", listenTitle: "শুনুন", listenSub: "সহজ ভাষায় পড়ে শোনাব", summaryTitle: "সহজ ব্যাখ্যা", factsTitle: "গুরুত্বপূর্ণ বিষয়", checklistTitle: "আপনাকে যা করতে হবে", risksTitle: "সাবধান", askTitle: "নথি সম্পর্কে জিজ্ঞাসা করুন", askSend: "জিজ্ঞাসা", adviceTitle: "এটি পরামর্শ নয়", newDoc: "নতুন নথি", deleteAll: "সব মুছুন", stop: "থামুন", privacy: "আপনি অনুমতি না দিলে আমরা নথি রাখি না।" },
+  gu: { uploadTitle: "દસ્તાવેજ બતાવો", pick: "ફોટો અથવા PDF પસંદ કરો", pickHint: "PDF, JPG અથવા PNG · 2 પાના કે વધુ · 25MB સુધી", explainIn: "કઈ ભાષામાં સમજાવવું?", orSample: "અથવા નમૂના દસ્તાવેજ સાથે પ્રયત્ન કરો:", listenTitle: "સાંભળો", listenSub: "સરળ ભાષામાં વાંચીને સંભળાવીશું", summaryTitle: "સરળ સમજૂતી", factsTitle: "મહત્વની બાબતો", checklistTitle: "તમારે શું કરવાનું છે", risksTitle: "ધ્યાન રાખો", askTitle: "દસ્તાવેજ વિશે પૂછો", askSend: "પૂછો", adviceTitle: "આ સલાહ નથી", newDoc: "નવો દસ્તાવેજ", deleteAll: "બધું ડિલીટ કરો", stop: "બંધ કરો", privacy: "તમે પરવાનગી ન આપો તો અમે દસ્તાવેજ રાખતા નથી." },
+  pa: { uploadTitle: "ਦਸਤਾਵੇਜ਼ ਦਿਖਾਓ", pick: "ਫੋਟੋ ਜਾਂ PDF ਚੁਣੋ", pickHint: "PDF, JPG ਜਾਂ PNG · 2 ਸਫ਼ੇ ਜਾਂ ਵੱਧ · 25MB ਤੱਕ", explainIn: "ਕਿਸ ਭਾਸ਼ਾ ਵਿੱਚ ਸਮਝਾਉਣਾ ਹੈ?", orSample: "ਜਾਂ ਨਮੂਨਾ ਦਸਤਾਵੇਜ਼ ਨਾਲ ਕੋਸ਼ਿਸ਼ ਕਰੋ:", listenTitle: "ਸੁਣੋ", listenSub: "ਸੌਖੀ ਭਾਸ਼ਾ ਵਿੱਚ ਪੜ੍ਹ ਕੇ ਸੁਣਾਵਾਂਗੇ", summaryTitle: "ਸੌਖੀ ਸਮਝ", factsTitle: "ਜ਼ਰੂਰੀ ਗੱਲਾਂ", checklistTitle: "ਤੁਹਾਨੂੰ ਕੀ ਕਰਨਾ ਹੈ", risksTitle: "ਧਿਆਨ ਰੱਖੋ", askTitle: "ਦਸਤਾਵੇਜ਼ ਬਾਰੇ ਪੁੱਛੋ", askSend: "ਪੁੱਛੋ", adviceTitle: "ਇਹ ਸਲਾਹ ਨਹੀਂ ਹੈ", newDoc: "ਨਵਾਂ ਦਸਤਾਵੇਜ਼", deleteAll: "ਸਭ ਮਿਟਾਓ", stop: "ਰੋਕੋ", privacy: "ਜੇ ਤੁਸੀਂ ਇਜਾਜ਼ਤ ਨਾ ਦਿਓ ਤਾਂ ਅਸੀਂ ਦਸਤਾਵੇਜ਼ ਨਹੀਂ ਰੱਖਦੇ।" },
+  or: { uploadTitle: "ଦଲିଲ ଦେଖାନ୍ତୁ", pick: "ଫଟୋ କିମ୍ବା PDF ବାଛନ୍ତୁ", pickHint: "PDF, JPG କିମ୍ବା PNG · ୨ ପୃଷ୍ଠା କିମ୍ବା ଅଧିକ · 25MB ପର୍ଯ୍ୟନ୍ତ", explainIn: "କେଉଁ ଭାଷାରେ ବୁଝାଇବେ?", orSample: "କିମ୍ବା ଏକ ନମୁନା ଦଲିଲ ସହିତ ଚେଷ୍ଟା କରନ୍ତୁ:", listenTitle: "ଶୁଣନ୍ତୁ", listenSub: "ସରଳ ଭାଷାରେ ପଢ଼ି ଶୁଣାଇବୁ", summaryTitle: "ସରଳ ବ୍ୟାଖ୍ୟା", factsTitle: "ମୁଖ୍ୟ କଥା", checklistTitle: "ଆପଣ କଣ କରିବେ", risksTitle: "ଧ୍ୟାନ ଦିଅନ୍ତୁ", askTitle: "ଦଲିଲ ବିଷୟରେ ପଚାରନ୍ତୁ", askSend: "ପଚାରନ୍ତୁ", adviceTitle: "ଏହା ପରାମର୍ଶ ନୁହେଁ", newDoc: "ନୂଆ ଦଲିଲ", deleteAll: "ସବୁ ଡିଲିଟ କରନ୍ତୁ", stop: "ବନ୍ଦ କରନ୍ତୁ", privacy: "ଆପଣ ଅନୁମତି ନଦେଲେ ଆମେ ଦଲିଲ ରଖୁନାହୁଁ।" },
+  ur: { uploadTitle: "دستاویز دکھائیں", pick: "تصویر یا PDF منتخب کریں", pickHint: "PDF, JPG یا PNG · 2 صفحات یا زیادہ · 25MB تک", explainIn: "کس زبان میں سمجھائیں؟", orSample: "یا نمونہ دستاویز کے ساتھ کوشش کریں:", listenTitle: "سنیں", listenSub: "آسان زبان میں پڑھ کر سنائیں گے", summaryTitle: "آسان وضاحت", factsTitle: "اہم باتیں", checklistTitle: "آپ کو کیا کرنا ہے", risksTitle: "دھیان دیں", askTitle: "دستاویز کے بارے میں پوچھیں", askSend: "پوچھیں", adviceTitle: "یہ مشورہ نہیں ہے", newDoc: "نئی دستاویز", deleteAll: "سب مٹا دیں", stop: "رکیں", privacy: "آپ کی اجازت کے بغیر ہم دستاویز نہیں رکھتے۔" },
+  as: { uploadTitle: "নথিখন দেখুৱাওক", pick: "ফটো বা PDF বাছনি কৰক", pickHint: "PDF, JPG বা PNG · ২ পৃষ্ঠা বা অধিক · 25MB পৰ্যন্ত", explainIn: "কোন ভাষাত বুজাব?", orSample: "বা এটা নমুনা নথিৰ সৈতে চেষ্টা কৰক:", listenTitle: "শুনক", listenSub: "সৰল ভাষাত পঢ়ি শুনাম", summaryTitle: "সৰল ব্যাখ্যা", factsTitle: "গুৰুত্বপূৰ্ণ কথা", checklistTitle: "আপুনি কি কৰিব", risksTitle: "সাৱধান", askTitle: "নথিৰ বিষয়ে সোধক", askSend: "সোধক", adviceTitle: "এইটো পৰামৰ্শ নহয়", newDoc: "নতুন নথি", deleteAll: "সকলো মচক", stop: "বন্ধ কৰক", privacy: "আপুনি অনুমতি নিদিলে আমি নথি ৰখা নাই।" }
+};
+for (const [code, strings] of Object.entries(EXTRA_UI)) {
+  UI[code] = { ...UI.en, ...strings, kind: UI.en.kind, errors: UI.en.errors, suggestions: UI.en.suggestions };
+}
 
 const state = { lang: localStorage.getItem("ardham.lang") || "te", doc: null, pages: null, audio: null, speaking: false };
 
@@ -98,7 +121,10 @@ function toast(message, ms = 3200) {
 function applyLanguage() {
   document.body.dataset.lang = state.lang;
   document.documentElement.lang = state.lang;
-  $("#langBtn").textContent = state.lang === "te" ? "తెలుగు" : state.lang === "hi" ? "हिन्दी" : "English";
+  const native = { te: "తెలుగు", hi: "हिन्दी", en: "English", ta: "தமிழ்", kn: "ಕನ್ನಡ", ml: "മലയാളം", mr: "मराठी", bn: "বাংলা", gu: "ગુજરાતી", pa: "ਪੰਜਾਬੀ", or: "ଓଡ଼ିଆ", ur: "اردو", as: "অসমীয়া" };
+  $("#langBtn").textContent = native[state.lang] || "English";
+  const resultBtn = $("#resultLangBtn");
+  if (resultBtn) resultBtn.textContent = (native[state.lang] || "English") + " ▾";
   $$("[data-i18n]").forEach((el) => {
     const value = t(el.dataset.i18n);
     if (typeof value === "string") el.textContent = value;
@@ -141,13 +167,7 @@ async function upload(files) {
     if (!readable.length) throw new Error(t("errors").generic);
     state.pages = pages;
     $("#loadHint").textContent = t("step3");
-    const response = await fetch("/api/analyze", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pages, lang: state.lang })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || data.detail || t("errors").generic);
+    const data = await postWithRetry("/api/analyze", { pages, lang: state.lang });
     clearInterval(setBusy._timer);
     data.doc_id = Date.now().toString(36);
     data.filename = files.map((file) => file.name).join(", ");
@@ -161,6 +181,26 @@ async function upload(files) {
     const busy = /busy|429|rate/i.test(message);
     toast(busy ? t("errors").busy : (message || t("errors").generic), 5200);
   }
+}
+
+async function postWithRetry(url, payload, tries = 3) {
+  for (let attempt = 1; attempt <= tries; attempt += 1) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) return data;
+    const wait = Number(data.retry_after || 0);
+    if (response.status === 503 && wait && attempt < tries) {
+      $("#loadHint").textContent = t("errors").busy;
+      await new Promise((resolve) => setTimeout(resolve, Math.min(35, wait + 1) * 1000));
+      continue;
+    }
+    throw new Error(data.error || data.detail || t("errors").generic);
+  }
+  throw new Error(t("errors").busy);
 }
 
 function escapeHtml(text) {
@@ -181,6 +221,8 @@ function renderDoc(doc) {
   $("#docMeta").textContent = bits.join(" · ");
 
   $("#summaryText").textContent = doc.summary || "";
+  $("#simpleText").textContent = doc.summary_simple || doc.summary || "";
+  renderTranscript();
 
   $("#factsList").innerHTML = (doc.key_facts || []).map((fact) => `
     <li>
@@ -216,17 +258,24 @@ function renderDoc(doc) {
   $("#chatLog").innerHTML = "";
   $("#suggest").innerHTML = (t("suggestions") || []).map((q) => `<button type="button" data-q="${escapeHtml(q)}">${escapeHtml(q)}</button>`).join("");
   $$("#suggest button").forEach((button) => button.addEventListener("click", () => ask(button.dataset.q)));
-  $("#simpleToggle").checked = false;
-  $("#simpleToggle").onchange = (event) => {
-    $("#summaryText").textContent = event.target.checked ? (doc.summary_simple || doc.summary) : doc.summary;
-  };
+}
+
+function renderTranscript() {
+  const pages = state.pages || [];
+  const body = $("#transcriptBody");
+  const chars = pages.reduce((sum, page) => sum + page.text.length, 0);
+  $("#transcriptMeta").textContent = t("transcriptMeta")(pages.length, chars);
+  body.innerHTML = pages.map((page) => {
+    const label = `${page.number}${page.source === "ocr" ? " · OCR" : ""}`;
+    return `<section class="transcript-page"><h4>${escapeHtml(label)}</h4><pre>${escapeHtml(page.text)}</pre></section>`;
+  }).join("");
 }
 
 function speakScript(doc) {
   const facts = (doc.key_facts || []).slice(0, 6).map((fact) => `${fact.label}: ${fact.value}.`).join(" ");
-  const intro = state.lang === "te" ? "ఈ పత్రం చెప్పేది." : state.lang === "hi" ? "यह कागज़ क्या कहता है।" : "This is what the document says.";
+  const spoken = doc.summary_simple || doc.summary || "";
   const factsIntro = state.lang === "te" ? "ముఖ్యమైన విషయాలు." : state.lang === "hi" ? "ज़रूरी बातें।" : "What matters.";
-  return `${intro} ${doc.summary || ""} ${factsIntro} ${facts}`.trim();
+  return `${spoken} ${factsIntro} ${facts}`.trim();
 }
 
 function stopAudio() {
@@ -234,6 +283,7 @@ function stopAudio() {
   if (window.speechSynthesis) window.speechSynthesis.cancel();
   state.speaking = false;
   $("#playBtn").classList.remove("playing");
+  $("#playBtn").setAttribute("aria-pressed", "false");
   $("#stopBtn").hidden = true;
   $("#audioFill").style.width = "0%";
 }
@@ -244,6 +294,7 @@ async function play() {
   const text = speakScript(state.doc);
   state.speaking = true;
   $("#playBtn").classList.add("playing");
+  $("#playBtn").setAttribute("aria-pressed", "true");
   $("#stopBtn").hidden = false;
   $("#listenSub").textContent = t("listening");
   try {
@@ -337,6 +388,26 @@ function addToCalendar() {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+async function reanalyze() {
+  if (!state.pages) return;
+  stopAudio();
+  setBusy(true);
+  $("#loadHint").textContent = t("step3");
+  try {
+    const data = await postWithRetry("/api/analyze", { pages: state.pages, lang: state.lang });
+    clearInterval(setBusy._timer);
+    data.doc_id = state.doc ? state.doc.doc_id : Date.now().toString(36);
+    data.filename = state.doc ? state.doc.filename : "";
+    state.doc = data;
+    renderDoc(data);
+    show("result");
+  } catch (error) {
+    clearInterval(setBusy._timer);
+    show("result");
+    toast(String(error.message || t("errors").generic), 5200);
+  }
+}
+
 async function deleteEverything() {
   const docId = state.doc && state.doc.doc_id;
   stopAudio();
@@ -392,6 +463,28 @@ function bind() {
     const value = $("#askInput").value.trim();
     $("#askInput").value = "";
     ask(value);
+  });
+  $("#resultLangBtn").addEventListener("click", () => {
+    const picker = $("#resultLangPicker");
+    if (!picker.hidden) { picker.hidden = true; return; }
+    const native = { te: "తెలుగు", hi: "हिन्दी", en: "English", ta: "தமிழ்", kn: "ಕನ್ನಡ", ml: "മലയാളം", mr: "मराठी", bn: "বাংলা", gu: "ગુજરાતી", pa: "ਪੰਜਾਬੀ", or: "ଓଡ଼ିଆ", ur: "اردو", as: "অসমীয়া" };
+    picker.innerHTML = Object.keys(native).map((code) =>
+      `<button type="button" class="chip ${code === state.lang ? "active" : ""}" data-lang="${code}">${native[code]}</button>`).join("");
+    picker.hidden = false;
+    picker.querySelectorAll(".chip").forEach((chip) => chip.addEventListener("click", async () => {
+      picker.hidden = true;
+      if (chip.dataset.lang === state.lang) return;
+      state.lang = chip.dataset.lang;
+      localStorage.setItem("ardham.lang", state.lang);
+      applyLanguage();
+      await reanalyze();
+    }));
+  });
+  $("#transcriptBtn").addEventListener("click", () => {
+    const body = $("#transcriptBody");
+    body.hidden = !body.hidden;
+    $("#transcriptBtn").textContent = body.hidden ? t("showText") : t("hideText");
+    $("#transcriptBtn").setAttribute("aria-expanded", String(!body.hidden));
   });
   $("#icsBtn").addEventListener("click", addToCalendar);
   $("#newDocBtn").addEventListener("click", () => { stopAudio(); $("#fileInput").value = ""; show("upload"); });

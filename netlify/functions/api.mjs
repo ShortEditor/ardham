@@ -63,10 +63,10 @@ async function chat(messages, maxTokens = 2200) {
       continue;
     }
     if (response.status === 429) {
-      const wait = resetSeconds(response) || 10;
-      await sleep(Math.min(20000, Math.max(1500, wait * 1000 + 500)));
-      last = "rate limited";
-      continue;
+      const wait = resetSeconds(response) || 8;
+      // Netlify cuts a synchronous function off after a few seconds, so the
+      // wait happens in the browser: answer at once with how long to wait.
+      throw new BusyError(Math.ceil(Math.min(30, Math.max(2, wait))));
     }
     if (response.status >= 500) {
       last = `server ${response.status}`;
@@ -115,6 +115,14 @@ class HttpError extends Error {
   }
 }
 
+class BusyError extends Error {
+  constructor(retryAfter) {
+    super("The AI service is busy right now. Try again in a few seconds.");
+    this.status = 503;
+    this.retryAfter = retryAfter;
+  }
+}
+
 function verified(items, verifier, keep) {
   const kept = [];
   let dropped = 0;
@@ -138,7 +146,7 @@ async function analyze(pages, lang) {
   let result;
   let parts = 1;
   if (text.length <= PART_CHARS) {
-    result = parseJson(await chat(buildAnalyze(text, lang), 2600));
+    result = parseJson(await chat(buildAnalyze(text, lang), 2000));
   } else {
     const chunks = [];
     let current = "";
@@ -157,7 +165,7 @@ async function analyze(pages, lang) {
     for (let index = 0; index < used.length; index += 1) {
       partials.push(parseJson(await chat(buildAnalyze(used[index], lang, index, used.length), 1600)));
     }
-    result = parseJson(await chat(buildMerge(partials, text.slice(0, 4000), lang), 2400));
+    result = parseJson(await chat(buildMerge(partials, text.slice(0, 4000), lang), 1800));
     parts = used.length;
   }
 
@@ -277,7 +285,9 @@ export default async (request) => {
     }
     return json({ error: "Unknown endpoint." }, 404);
   } catch (error) {
-    const status = error instanceof HttpError ? error.status : 500;
-    return json({ error: error.message || "Something went wrong." }, status);
+    const status = error instanceof HttpError || error instanceof BusyError ? error.status : 500;
+    const body = { error: error.message || "Something went wrong." };
+    if (error instanceof BusyError) body.retry_after = error.retryAfter;
+    return json(body, status);
   }
 };

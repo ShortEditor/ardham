@@ -1,13 +1,33 @@
 export const LANGUAGES = {
   te: { name: "Telugu", native: "తెలుగు", tts: "te" },
-  en: { name: "English", native: "English", tts: "en" },
   hi: { name: "Hindi", native: "हिन्दी", tts: "hi" },
+  en: { name: "English", native: "English", tts: "en" },
+  ta: { name: "Tamil", native: "தமிழ்", tts: "ta" },
+  kn: { name: "Kannada", native: "ಕನ್ನಡ", tts: "kn" },
+  ml: { name: "Malayalam", native: "മലയാളം", tts: "ml" },
+  mr: { name: "Marathi", native: "मराठी", tts: "mr" },
+  bn: { name: "Bengali", native: "বাংলা", tts: "bn" },
+  gu: { name: "Gujarati", native: "ગુજરાતી", tts: "gu" },
+  pa: { name: "Punjabi", native: "ਪੰਜਾਬੀ", tts: "pa" },
+  or: { name: "Odia", native: "ଓଡ଼ିଆ", tts: "or" },
+  ur: { name: "Urdu", native: "اردو", tts: "ur" },
+  as: { name: "Assamese", native: "অসমীয়া", tts: "as" },
 };
 
 export const NOT_FOUND = {
   te: "ఈ పత్రంలో ఆ సమాచారం లేదు.",
-  en: "The document does not say this.",
   hi: "इस दस्तावेज़ में यह जानकारी नहीं है।",
+  en: "The document does not say this.",
+  ta: "இந்த ஆவணத்தில் அந்தத் தகவல் இல்லை.",
+  kn: "ಈ ದಾಖಲೆಯಲ್ಲಿ ಆ ಮಾಹಿತಿ ಇಲ್ಲ.",
+  ml: "ഈ രേഖയിൽ ആ വിവരം ഇല്ല.",
+  mr: "या कागदपत्रात ही माहिती नाही.",
+  bn: "এই নথিতে ওই তথ্য নেই।",
+  gu: "આ દસ્તાવેજમાં એ માહિતી નથી.",
+  pa: "ਇਸ ਦਸਤਾਵੇਜ਼ ਵਿੱਚ ਇਹ ਜਾਣਕਾਰੀ ਨਹੀਂ ਹੈ।",
+  or: "ଏହି ଦଲିଲରେ ସେ ତଥ୍ୟ ନାହିଁ।",
+  ur: "اس دستاویز میں یہ معلومات نہیں ہیں۔",
+  as: "এই নথিত সেই তথ্য নাই।",
 };
 
 export const SYSTEM = [

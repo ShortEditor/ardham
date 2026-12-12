@@ -39,10 +39,20 @@
 
     <div class="langpick">
       <span class="langpick-label" data-i18n="explainIn">ఏ భాషలో వివరించాలి?</span>
-      <div class="chips" id="langChips">
+      <div class="chips lang-scroll" id="langChips">
         <button type="button" class="chip active" data-lang="te">తెలుగు</button>
-        <button type="button" class="chip" data-lang="en">English</button>
         <button type="button" class="chip" data-lang="hi">हिन्दी</button>
+        <button type="button" class="chip" data-lang="en">English</button>
+        <button type="button" class="chip" data-lang="ta">தமிழ்</button>
+        <button type="button" class="chip" data-lang="kn">ಕನ್ನಡ</button>
+        <button type="button" class="chip" data-lang="ml">മലയാളം</button>
+        <button type="button" class="chip" data-lang="mr">मराठी</button>
+        <button type="button" class="chip" data-lang="bn">বাংলা</button>
+        <button type="button" class="chip" data-lang="gu">ગુજરાતી</button>
+        <button type="button" class="chip" data-lang="pa">ਪੰਜਾਬੀ</button>
+        <button type="button" class="chip" data-lang="or">ଓଡ଼ିଆ</button>
+        <button type="button" class="chip" data-lang="ur">اردو</button>
+        <button type="button" class="chip" data-lang="as">অসমীয়া</button>
       </div>
     </div>
 
@@ -71,19 +81,28 @@
   <!-- 3. Result -->
   <section id="screen-result" class="screen">
     <div class="result-head">
-      <div>
-        <span class="pill" id="docType">—</span>
+      <div class="result-head-text">
+        <div class="result-tags">
+          <span class="pill" id="docType">—</span>
+          <button type="button" class="pill lang-pill" id="resultLangBtn" aria-label="Explanation language">తెలుగు ▾</button>
+        </div>
         <h2 id="docTitle">—</h2>
         <p class="meta" id="docMeta"></p>
+        <div class="chips lang-scroll" id="resultLangPicker" hidden></div>
       </div>
     </div>
 
     <div class="listen-card">
-      <button id="playBtn" class="play" type="button" aria-label="Listen">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <button id="playBtn" class="play" type="button" aria-label="Listen" aria-pressed="false">
+        <svg class="icon-speaker" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.2L12 5.2v13.6L7.2 14.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z"/>
+          <path class="wave wave-1" d="M15.6 8.4a5 5 0 0 1 0 7.2"/>
+          <path class="wave wave-2" d="M18.2 5.8a8.6 8.6 0 0 1 0 12.4"/>
+        </svg>
+        <svg class="icon-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
       </button>
       <div class="listen-text">
-        <strong data-i18n="listenTitle">వినండి</strong>
+        <strong id="listenTitle" data-i18n="listenTitle">వినండి</strong>
         <span id="listenSub" data-i18n="listenSub">సులభమైన భాషలో చదివి వినిపిస్తాము</span>
       </div>
       <button id="stopBtn" class="ghost small" type="button" hidden data-i18n="stop">ఆపు</button>
@@ -91,11 +110,22 @@
     <div class="audio-bar"><div id="audioFill"></div></div>
 
     <article class="card summary">
-      <div class="card-head">
-        <h3 data-i18n="summaryTitle">సులభమైన వివరణ</h3>
-        <label class="switch"><input type="checkbox" id="simpleToggle"><span data-i18n="simpleMode">చాలా సులభం</span></label>
-      </div>
+      <h3 data-i18n="summaryTitle">సులభమైన వివరణ</h3>
       <p id="summaryText"></p>
+    </article>
+
+    <article class="card simple">
+      <h3 data-i18n="simpleTitle">చాలా సులభమైన మాటల్లో</h3>
+      <p id="simpleText"></p>
+    </article>
+
+    <article class="card transcript">
+      <div class="card-head">
+        <h3 data-i18n="transcriptTitle">పత్రం పూర్తి పాఠ్యం</h3>
+        <button id="transcriptBtn" class="ghost small" type="button" aria-expanded="false" data-i18n="showText">చూపించు</button>
+      </div>
+      <p class="hint" id="transcriptMeta"></p>
+      <div id="transcriptBody" class="transcript-body" hidden></div>
     </article>
 
     <article class="card" id="factsCard">
