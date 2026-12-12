@@ -24,7 +24,7 @@ const UI = {
     ocrNote: "ఫోటో నుంచి OCR ద్వారా చదివాము", notFoundNote: (n) => `${n} అంశాలు పత్రంలో నిర్ధారించలేక తీసేశాము.`,
     quoteFrom: (p) => `పత్రం నుంచి · పేజీ ${p}`, you: "మీరు",
     suggestions: ["నేను ఎంత కట్టాలి?", "చివరి తేదీ ఏమిటి?", "నేను ఏమి చేయాలి?"],
-    errors: { generic: "ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి.", busy: "AI కొంచెం బిజీగా ఉంది, వేచి ఉండండి", big: "ఫైల్ చాలా పెద్దది.", dayCap: (n) => `ఈ రోజు AI పరిమితి దాదాపు అయిపోయింది. ఇప్పుడు దాదాపు ${n} పేజీల పత్రం వరకు చదవగలము.`, noKey: "AI కీ సెట్ చేయలేదు. నిర్వాహకుడిని సంప్రదించండి." },
+    errors: { generic: "ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి.", busy: "AI కొంచెం బిజీగా ఉంది, వేచి ఉండండి", big: "ఫైల్ చాలా పెద్దది.", dayCap: (n) => `ఈ రోజు AI పరిమితి దాదాపు అయిపోయింది. ఇప్పుడు దాదాపు ${n} పేజీల పత్రం వరకు చదవగలము.`, noKey: "AI కీ సెట్ చేయలేదు. నిర్వాహకుడిని సంప్రదించండి.", dayLimit: (m) => `ఈ రోజు AI వాడకం పరిమితి అయిపోయింది. ${m} నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి, లేదా చిన్న పత్రం పంపండి.` },
     listening: "చదువుతోంది…", listenFallback: "ఫోన్ వాయిస్‌తో చదువుతోంది…", noAudio: "వాయిస్ అందుబాటులో లేదు.",
     deleted: "అంతా తొలగించాము.", noDeadline: "క్యాలెండర్‌కు పెట్టడానికి తేదీ కనబడలేదు."
   },
@@ -50,7 +50,7 @@ const UI = {
     ocrNote: "Read from a photo with OCR", notFoundNote: (n) => `${n} items could not be confirmed in the document and were removed.`,
     quoteFrom: (p) => `From the document · page ${p}`, you: "You",
     suggestions: ["How much do I have to pay?", "What is the last date?", "What do I need to do?"],
-    errors: { generic: "Something went wrong. Please try again.", busy: "The AI is busy, waiting", big: "That file is too big.", dayCap: (n) => `Today's AI limit is nearly used up. Right now we can read a document of about ${n} pages.`, noKey: "The AI key is not set on this deployment." },
+    errors: { generic: "Something went wrong. Please try again.", busy: "The AI is busy, waiting", big: "That file is too big.", dayCap: (n) => `Today's AI limit is nearly used up. Right now we can read a document of about ${n} pages.`, noKey: "The AI key is not set on this deployment.", dayLimit: (m) => `Today's AI budget is used up. Try again in ${m} minutes, or upload a shorter document.` },
     listening: "Reading out loud…", listenFallback: "Reading with the phone voice…", noAudio: "No voice available.",
     deleted: "Everything deleted.", noDeadline: "No date found to add."
   },
@@ -76,7 +76,7 @@ const UI = {
     ocrNote: "फोटो से OCR द्वारा पढ़ा", notFoundNote: (n) => `${n} बातें कागज़ में नहीं मिलीं, हटा दी गईं।`,
     quoteFrom: (p) => `कागज़ से · पेज ${p}`, you: "आप",
     suggestions: ["मुझे कितना देना है?", "आखिरी तारीख क्या है?", "मुझे क्या करना है?"],
-    errors: { generic: "कुछ गड़बड़ हुई। फिर कोशिश करें।", busy: "AI थोड़ा व्यस्त है, रुकिए", big: "फ़ाइल बहुत बड़ी है।", dayCap: (n) => `आज की AI सीमा लगभग खत्म है। अभी हम लगभग ${n} पेज का कागज़ पढ़ सकते हैं।`, noKey: "इस साइट पर AI कुंजी सेट नहीं है।" },
+    errors: { generic: "कुछ गड़बड़ हुई। फिर कोशिश करें।", busy: "AI थोड़ा व्यस्त है, रुकिए", big: "फ़ाइल बहुत बड़ी है।", dayCap: (n) => `आज की AI सीमा लगभग खत्म है। अभी हम लगभग ${n} पेज का कागज़ पढ़ सकते हैं।`, noKey: "इस साइट पर AI कुंजी सेट नहीं है।", dayLimit: (m) => `आज की AI सीमा खत्म हो गई है। ${m} मिनट बाद कोशिश करें, या छोटा कागज़ भेजें।` },
     listening: "पढ़ रहे हैं…", listenFallback: "फोन की आवाज़ से पढ़ रहे हैं…", noAudio: "आवाज़ उपलब्ध नहीं।",
     deleted: "सब मिटा दिया।", noDeadline: "कैलेंडर में डालने की तारीख नहीं मिली।"
   }
@@ -374,6 +374,7 @@ function friendlyError(error) {
   if (message === "NO_KEY") return t("errors").noKey;
   if (message.startsWith("BUSY")) return t("errors").busy;
   if (message.startsWith("DAY_CAP:")) return t("errors").dayCap(Number(message.split(":")[1]) || 0);
+  if (message.startsWith("DAY_LIMIT:")) return t("errors").dayLimit(Number(message.split(":")[1]) || 0);
   if (message === "BAD_JSON") return t("errors").generic;
   return message || t("errors").generic;
 }

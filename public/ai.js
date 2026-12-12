@@ -52,7 +52,7 @@ async function chat(messages, maxTokens, onWait) {
   const key = window.ARDHAM_GROQ_KEY;
   if (!key) throw new Error("NO_KEY");
   let last = "";
-  for (let attempt = 0; attempt < 8; attempt += 1) {
+  for (let attempt = 0; attempt < 12; attempt += 1) {
     const response = await fetch(GROQ_URL, {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
@@ -67,6 +67,13 @@ async function chat(messages, maxTokens, onWait) {
     });
     readBudget(response);
     if (response.status === 429) {
+      const body = await response.clone().text().catch(() => "");
+      // The daily cap is not a pause: retrying for hours will not help, so say
+      // so plainly instead of spinning.
+      if (/tokens per day|TPD/i.test(body)) {
+        const minutes = Number((body.match(/try again in (\d+)m/) || [])[1] || 0);
+        throw new Error(`DAY_LIMIT:${minutes}`);
+      }
       // A minute window: never retry sooner than 20 seconds, even if the
       // headers are missing or report a fraction of a second.
       const wait = Math.max(20, Math.min(65, resetSeconds(response) || 0));
@@ -200,7 +207,7 @@ export async function analyzeDocument(pages, lang, { onProgress, onWait } = {}) 
   if (onProgress) onProgress(0, 1);
   const text = documentText(chosen);
   await waitForBudget(estimateChunkTokens(text), onWait);
-  const result = parseJson(await chat(buildAnalyze(text, lang), 2000, onWait));
+  const result = parseJson(await chat(buildAnalyze(text, lang), 1400, onWait));
   return finish(pages, chosen, result, lang, 1);
 }
 
