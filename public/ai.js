@@ -208,6 +208,16 @@ export async function analyzeDocument(pages, lang, { onProgress, onWait } = {}) 
   const text = documentText(chosen);
   await waitForBudget(estimateChunkTokens(text), onWait);
   const result = parseJson(await chat(buildAnalyze(text, lang), 1400, onWait));
+  // Warnings are a must-have, and the model sometimes returns none for a
+  // document that clearly has them. Ask again, narrowly, before giving up.
+  if (!(result.risks || []).length) {
+    try {
+      const second = parseJson(await chat(buildRisks(text, lang), 700, onWait));
+      if (second && Array.isArray(second.risks)) result.risks = second.risks;
+    } catch (error) {
+      // a missing second pass must not break the whole explanation
+    }
+  }
   return finish(pages, chosen, result, lang, 1);
 }
 

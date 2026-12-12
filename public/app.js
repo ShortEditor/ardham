@@ -16,6 +16,7 @@ const UI = {
     transcriptMeta: (n, chars) => `${n} పేజీలు · ${chars} అక్షరాలు`,
     factsTitle: "ముఖ్యమైన విషయాలు", checklistTitle: "మీరు చేయవలసిన పనులు",
     addCalendar: "గడువును క్యాలెండర్‌లో పెట్టండి", risksTitle: "జాగ్రత్త పదాలు",
+    noRisks: "చదివిన పేజీల్లో అసాధారణమైన లేదా ప్రమాదకరమైన షరతులు కనబడలేదు.",
     askTitle: "పత్రం గురించి అడగండి", askPlaceholder: "ఉదా: నేను ఎంత కట్టాలి?", askSend: "అడగండి",
     adviceTitle: "ఇది సలహా కాదు", newDoc: "కొత్త పత్రం", deleteAll: "అంతా తొలగించు",
     fineprint: "అర్థం అనువాదం మరియు సారాంశం మాత్రమే ఇస్తుంది. న్యాయవాది, బ్యాంకు అధికారి లేదా వైద్యుడిని సంప్రదించాల్సిన సందర్భాల్లో దానిని స్పష్టంగా చెబుతుంది.",
@@ -42,6 +43,7 @@ const UI = {
     transcriptMeta: (n, chars) => `${n} pages · ${chars} characters`,
     factsTitle: "What matters", checklistTitle: "What you need to do",
     addCalendar: "Add the deadline to my calendar", risksTitle: "Watch out for",
+    noRisks: "No unusual or one-sided terms were found in the pages read.",
     askTitle: "Ask about the document", askPlaceholder: "e.g. How much do I have to pay?", askSend: "Ask",
     adviceTitle: "This is not advice", newDoc: "New document", deleteAll: "Delete everything",
     fineprint: "Ardham explains and translates only. It tells you clearly when to ask a lawyer, bank officer or doctor.",
@@ -68,6 +70,7 @@ const UI = {
     transcriptMeta: (n, chars) => `${n} पेज · ${chars} अक्षर`,
     factsTitle: "ज़रूरी बातें", checklistTitle: "आपको क्या करना है",
     addCalendar: "तारीख कैलेंडर में डालें", risksTitle: "ध्यान रखें",
+    noRisks: "पढ़े गए पेजों में कोई असामान्य या एकतरफा शर्त नहीं मिली।",
     askTitle: "कागज़ के बारे में पूछिए", askPlaceholder: "जैसे: मुझे कितना देना है?", askSend: "पूछिए",
     adviceTitle: "यह सलाह नहीं है", newDoc: "नया कागज़", deleteAll: "सब मिटाएँ",
     fineprint: "अर्थम सिर्फ़ समझाता और अनुवाद करता है। जब वकील, बैंक अधिकारी या डॉक्टर से पूछना चाहिए, वह साफ़ बताता है।",
@@ -271,7 +274,10 @@ function renderDoc(doc) {
       <div>${escapeHtml(risk.why || "")}</div>
       ${quoteBlock(risk)}
     </li>`).join("");
-  $("#risksCard").hidden = !(doc.risks || []).length;
+  $("#risksCard").hidden = false;
+  if (!(doc.risks || []).length) {
+    $("#risksList").innerHTML = `<li class="none">${escapeHtml(t("noRisks"))}</li>`;
+  }
 
   $("#adviceText").textContent = doc.when_to_ask_professional || "";
   $("#chatLog").innerHTML = "";

@@ -169,3 +169,4 @@ button{font-family:inherit;font-size:16px;cursor:pointer}
 .transcript-page{margin-bottom:14px}
 .transcript-page h4{margin:0 0 6px;font-size:13px;color:var(--ink-soft);font-weight:600}
 .transcript-page pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.5;margin:0;color:#28324a}
+.risks li.none{background:#f7fbf7;border-color:#cfe3d4;color:var(--ink-soft)}

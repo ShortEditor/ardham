@@ -152,3 +152,26 @@ Rules:
     },
   ];
 }
+
+export function buildRisks(documentText, lang) {
+  return [
+    { role: "system", content: SYSTEM },
+    {
+      role: "user",
+      content: `Read this document only for one thing: terms that are unusual, one-sided or risky for the reader.
+
+<<<DOCUMENT
+${documentText}
+DOCUMENT>>>
+
+Look for: money the reader can lose (deposit, penalty, forfeiture, interest on late payment, performance guarantee),
+automatic renewal, one-sided termination, rights the reader gives up, arbitration far from home, deadlines that are
+easy to miss, conditions that only bind the reader, and clauses phrased "shall be liable", "at the discretion of",
+"non-refundable", "without notice".
+
+Return JSON: {"risks": [{"term": "the term", "why": "why it is risky, in simple words in ${langName(lang)}", "quote": "the exact words from the document", "page": 1, "severity": "high|medium|low"}]}
+Rules: quote must be copied character for character from the document, in its own language. At most 6.
+If there is genuinely nothing risky, return {"risks": []}. Return only JSON.`,
+    },
+  ];
+}
