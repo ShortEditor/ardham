@@ -207,7 +207,9 @@ export async function analyzeDocument(pages, lang, { onProgress, onWait } = {}) 
   if (onProgress) onProgress(0, 1);
   const text = documentText(chosen);
   await waitForBudget(estimateChunkTokens(text), onWait);
-  const result = parseJson(await chat(buildAnalyze(text, lang), 1400, onWait));
+  // Enough room for summary, facts, checklist and warnings; a tighter cap
+  // truncates the JSON before the warnings and they silently disappear.
+  const result = parseJson(await chat(buildAnalyze(text, lang), 2000, onWait));
   // Warnings are a must-have, and the model sometimes returns none for a
   // document that clearly has them. Ask again, narrowly, before giving up.
   if (!(result.risks || []).length) {
