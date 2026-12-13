@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12233f">
-<title>అర్థం · Ardham — అధికారిక పత్రం సులభంగా</title>
+<title>Ardham — any official document, in plain words</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,34 +15,34 @@
   <div class="brand">
     <span class="logo" aria-hidden="true">అ</span>
     <span>
-      <strong data-i18n="brand">అర్థం</strong>
-      <small data-i18n="tagline">అధికారిక పత్రాన్ని సులభంగా అర్థం చేసుకోండి</small>
+      <strong data-i18n="brand">Ardham</strong>
+      <small data-i18n="tagline">Any official document, in plain words</small>
     </span>
   </div>
-  <button id="langBtn" class="ghost" type="button" aria-label="Change language">తెలుగు</button>
+  <button id="langBtn" class="ghost" type="button" aria-label="Change language">English</button>
 </header>
 
 <main>
   <!-- 1. Upload -->
   <section id="screen-upload" class="screen active">
-    <h1 data-i18n="uploadTitle">పత్రాన్ని చూపండి</h1>
-    <p class="lede" data-i18n="uploadLede">ఏదైనా అధికారిక పత్రం — ప్రభుత్వ ఉత్తర్వు, బిల్లు, అద్దె ఒప్పందం, బ్యాంకు లేఖ, ఆసుపత్రి పేపర్లు. ఫోటో తీయండి లేదా PDF పంపండి. మేము సులభమైన భాషలో వివరిస్తాము, చదివి వినిపిస్తాము.</p>
+    <h1 data-i18n="uploadTitle">Show the document</h1>
+    <p class="lede" data-i18n="uploadLede">Any official paper: a government order, bill, rent agreement, bank letter, hospital discharge summary. Take a photo or send a PDF. We explain it in simple words and read it out loud.</p>
 
     <div id="drop" class="drop">
       <input id="fileInput" type="file" accept="application/pdf,image/*" multiple hidden>
       <div class="drop-inner">
         <div class="drop-icon" aria-hidden="true">📄</div>
-        <button class="primary big" id="pickBtn" type="button" data-i18n="pick">ఫోటో లేదా PDF ఎంచుకోండి</button>
-        <p class="hint" data-i18n="pickHint">PDF, JPG లేదా PNG · 2 పేజీలు లేదా ఎక్కువ · 25MB వరకు</p>
+        <button class="primary big" id="pickBtn" type="button" data-i18n="pick">Choose a photo or PDF</button>
+        <p class="hint" data-i18n="pickHint">PDF, JPG or PNG · 2 pages or more · up to 25MB</p>
       </div>
     </div>
 
     <div class="langpick">
-      <span class="langpick-label" data-i18n="explainIn">ఏ భాషలో వివరించాలి?</span>
+      <span class="langpick-label" data-i18n="explainIn">Explain it in</span>
       <div class="chips lang-scroll" id="langChips">
-        <button type="button" class="chip active" data-lang="te">తెలుగు</button>
+        <button type="button" class="chip" data-lang="te">తెలుగు</button>
         <button type="button" class="chip" data-lang="hi">हिन्दी</button>
-        <button type="button" class="chip" data-lang="en">English</button>
+        <button type="button" class="chip active" data-lang="en">English</button>
         <button type="button" class="chip" data-lang="ta">தமிழ்</button>
         <button type="button" class="chip" data-lang="kn">ಕನ್ನಡ</button>
         <button type="button" class="chip" data-lang="ml">മലയാളം</button>
@@ -57,23 +57,23 @@
     </div>
 
     <div class="samples">
-      <span data-i18n="orSample">లేదా ఒక నమూనా పత్రంతో ప్రయత్నించండి:</span>
-      <button type="button" class="linkish" data-sample="samples/dlsa-recruitment-notice.pdf" data-name="Government recruitment notice (3 pages, English)">ప్రభుత్వ నియామక నోటీసు</button>
-      <button type="button" class="linkish" data-sample="samples/ap-govt-tender-notice.pdf" data-name="AP government tender (6 pages, English)">టెండర్ నోటీసు (6 పేజీలు)</button>
-      <button type="button" class="linkish" data-sample="samples/photo-of-printed-page.jpg" data-name="Photo of a printed page">పేజీ ఫోటో (ఫోటో)</button>
+      <span data-i18n="orSample">Or try a sample document:</span>
+      <button type="button" class="linkish" data-sample="samples/dlsa-recruitment-notice.pdf" data-name="Government recruitment notice (3 pages, English)">Government recruitment notice</button>
+      <button type="button" class="linkish" data-sample="samples/ap-govt-tender-notice.pdf" data-name="AP government tender (6 pages, English)">AP government tender (6 pages)</button>
+      <button type="button" class="linkish" data-sample="samples/photo-of-printed-page.jpg" data-name="Photo of a printed page">Photo of a printed page</button>
     </div>
 
-    <p class="privacy" data-i18n="privacy">మీరు అనుమతించకపోతే మేము పత్రాన్ని ఉంచుకోము. ఏ సమయంలోనైనా “అంతా తొలగించు” నొక్కవచ్చు.</p>
+    <p class="privacy" data-i18n="privacy">We do not keep your document unless you allow it. Tap “Delete everything” at any time.</p>
   </section>
 
   <!-- 2. Progress -->
   <section id="screen-loading" class="screen">
     <div class="spinner" aria-hidden="true"></div>
-    <h2 id="loadTitle" data-i18n="working">పత్రాన్ని చదువుతున్నాము…</h2>
+    <h2 id="loadTitle" data-i18n="working">Reading the document…</h2>
     <ul class="steps" id="loadSteps">
-      <li data-i18n="step1">పేజీలను చదవడం</li>
-      <li data-i18n="step2">ముఖ్యమైన తేదీలు, మొత్తాలు వెతకడం</li>
-      <li data-i18n="step3">సులభమైన భాషలో రాయడం</li>
+      <li data-i18n="step1">Reading the pages</li>
+      <li data-i18n="step2">Finding dates, amounts and conditions</li>
+      <li data-i18n="step3">Writing it in simple words</li>
     </ul>
     <p class="hint" id="loadHint"></p>
   </section>
@@ -84,7 +84,7 @@
       <div class="result-head-text">
         <div class="result-tags">
           <span class="pill" id="docType">—</span>
-          <button type="button" class="pill lang-pill" id="resultLangBtn" aria-label="Explanation language">తెలుగు ▾</button>
+          <button type="button" class="pill lang-pill" id="resultLangBtn" aria-label="Explanation language">English ▾</button>
         </div>
         <h2 id="docTitle">—</h2>
         <p class="meta" id="docMeta"></p>
@@ -102,70 +102,70 @@
         <svg class="icon-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
       </button>
       <div class="listen-text">
-        <strong id="listenTitle" data-i18n="listenTitle">వినండి</strong>
-        <span id="listenSub" data-i18n="listenSub">సులభమైన భాషలో చదివి వినిపిస్తాము</span>
+        <strong id="listenTitle" data-i18n="listenTitle">Listen</strong>
+        <span id="listenSub" data-i18n="listenSub">Read out loud in simple language</span>
       </div>
-      <button id="stopBtn" class="ghost small" type="button" hidden data-i18n="stop">ఆపు</button>
+      <button id="stopBtn" class="ghost small" type="button" hidden data-i18n="stop">Stop</button>
     </div>
     <div class="audio-bar"><div id="audioFill"></div></div>
 
     <article class="card summary">
-      <h3 data-i18n="summaryTitle">సులభమైన వివరణ</h3>
+      <h3 data-i18n="summaryTitle">What it says</h3>
       <p id="summaryText"></p>
     </article>
 
     <article class="card simple">
-      <h3 data-i18n="simpleTitle">చాలా సులభమైన మాటల్లో</h3>
+      <h3 data-i18n="simpleTitle">In the simplest words</h3>
       <p id="simpleText"></p>
     </article>
 
     <article class="card transcript">
       <div class="card-head">
-        <h3 data-i18n="transcriptTitle">పత్రం పూర్తి పాఠ్యం</h3>
-        <button id="transcriptBtn" class="ghost small" type="button" aria-expanded="false" data-i18n="showText">చూపించు</button>
+        <h3 data-i18n="transcriptTitle">The full text of the document</h3>
+        <button id="transcriptBtn" class="ghost small" type="button" aria-expanded="false" data-i18n="showText">Show</button>
       </div>
       <p class="hint" id="transcriptMeta"></p>
       <div id="transcriptBody" class="transcript-body" hidden></div>
     </article>
 
     <article class="card" id="factsCard">
-      <h3 data-i18n="factsTitle">ముఖ్యమైన విషయాలు</h3>
+      <h3 data-i18n="factsTitle">What matters</h3>
       <ul id="factsList" class="facts"></ul>
     </article>
 
     <article class="card" id="checklistCard">
-      <h3 data-i18n="checklistTitle">మీరు చేయవలసిన పనులు</h3>
+      <h3 data-i18n="checklistTitle">What you need to do</h3>
       <ul id="checklist" class="checklist"></ul>
       <div class="card-actions">
-        <button id="icsBtn" class="ghost small" type="button" data-i18n="addCalendar">గడువును క్యాలెండర్‌లో పెట్టండి</button>
+        <button id="icsBtn" class="ghost small" type="button" data-i18n="addCalendar">Add the deadline to my calendar</button>
       </div>
     </article>
 
     <article class="card warn" id="risksCard">
-      <h3 data-i18n="risksTitle">జాగ్రత్త పదాలు</h3>
+      <h3 data-i18n="risksTitle">Watch out for</h3>
       <ul id="risksList" class="risks"></ul>
     </article>
 
     <article class="card ask">
-      <h3 data-i18n="askTitle">పత్రం గురించి అడగండి</h3>
+      <h3 data-i18n="askTitle">Ask about the document</h3>
       <div id="chatLog" class="chat-log"></div>
       <form id="askForm" class="ask-form">
-        <input id="askInput" type="text" autocomplete="off" data-i18n-ph="askPlaceholder" placeholder="ఉదా: నేను ఎంత కట్టాలి?">
-        <button class="primary" type="submit" data-i18n="askSend">అడగండి</button>
+        <input id="askInput" type="text" autocomplete="off" data-i18n-ph="askPlaceholder" placeholder="e.g. How much do I have to pay?">
+        <button class="primary" type="submit" data-i18n="askSend">Ask</button>
       </form>
       <div class="suggest" id="suggest"></div>
     </article>
 
     <article class="card advice">
-      <h3 data-i18n="adviceTitle">ఇది సలహా కాదు</h3>
+      <h3 data-i18n="adviceTitle">This is not advice</h3>
       <p id="adviceText"></p>
     </article>
 
     <div class="footer-actions">
-      <button id="newDocBtn" class="ghost" type="button" data-i18n="newDoc">కొత్త పత్రం</button>
-      <button id="deleteBtn" class="danger" type="button" data-i18n="deleteAll">అంతా తొలగించు</button>
+      <button id="newDocBtn" class="ghost" type="button" data-i18n="newDoc">New document</button>
+      <button id="deleteBtn" class="danger" type="button" data-i18n="deleteAll">Delete everything</button>
     </div>
-    <p class="fineprint" data-i18n="fineprint">అర్థం అనువాదం మరియు సారాంశం మాత్రమే ఇస్తుంది. న్యాయవాది, బ్యాంకు అధికారి లేదా వైద్యుడిని సంప్రదించాల్సిన సందర్భాల్లో దానిని స్పష్టంగా చెబుతుంది.</p>
+    <p class="fineprint" data-i18n="fineprint">Ardham explains and translates only. It tells you clearly when to ask a lawyer, bank officer or doctor.</p>
   </section>
 </main>
 
