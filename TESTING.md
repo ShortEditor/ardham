@@ -6,7 +6,7 @@ documents, driven through the page the way a person would use it.
 ## 1. The run that matters: a real 6-page government PDF, end to end
 
 Andhra Pradesh State Civil Supplies Corporation RFP for UHF RFID tags, dated 11.10.2026, first 6 pages,
-uploaded through the file input, Telugu chosen, then the speaker pressed.
+uploaded through the file input, English chosen on the upload screen, then the speaker pressed.
 
 - Reached the result screen. Header: "RFP (Request for Proposal)", issuer, date, "6 పేజీల్లో 5 పేజీలు చదివాము".
 - Telugu summary named the real terms: 5-year RFID tag supply, submission by 02.11.2026 11:00, ₹5 lakh EMD, 10% performance security.

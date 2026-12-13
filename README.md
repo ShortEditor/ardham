@@ -29,7 +29,9 @@ the same flow.
 
 ## Languages
 
-Thirteen: తెలుగు (default), हिन्दी, English, தமிழ், ಕನ್ನಡ, മലയാളം, मराठी, বাংলা, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ, اردو, অসমীয়া.
+Thirteen: English (default), తెలుగు, हिन्दी, தமிழ், ಕನ್ನಡ, മലയാളം, मराठी, বাংলা, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ, اردو, অসমীয়া.
+The page opens in English so anyone can start; the language strip on the upload screen and the
+picker on the result switch the whole explanation to any of the other twelve.
 The explanation, the simple version, the key facts and the warnings are all written in the chosen language;
 quotes stay in the document's own language, as they must. The interface follows the chosen language, with
 English for any string a language does not translate yet.

@@ -8,6 +8,7 @@ const UI = {
     uploadLede: "ఏదైనా అధికారిక పత్రం — ప్రభుత్వ ఉత్తర్వు, బిల్లు, అద్దె ఒప్పందం, బ్యాంకు లేఖ, ఆసుపత్రి పేపర్లు. ఫోటో తీయండి లేదా PDF పంపండి. మేము సులభమైన భాషలో వివరిస్తాము, చదివి వినిపిస్తాము.",
     pick: "ఫోటో లేదా PDF ఎంచుకోండి", pickHint: "PDF, JPG లేదా PNG · 2 పేజీలు లేదా ఎక్కువ · 25MB వరకు",
     explainIn: "ఏ భాషలో వివరించాలి?", orSample: "లేదా ఒక నమూనా పత్రంతో ప్రయత్నించండి:",
+    sampleLabels: { "samples/dlsa-recruitment-notice.pdf": "ప్రభుత్వ నియామక నోటీసు", "samples/ap-govt-tender-notice.pdf": "టెండర్ నోటీసు (6 పేజీలు)", "samples/photo-of-printed-page.jpg": "పేజీ ఫోటో" },
     privacy: "మీరు అనుమతించకపోతే మేము పత్రాన్ని ఉంచుకోము. ఏ సమయంలోనైనా “అంతా తొలగించు” నొక్కవచ్చు.",
     working: "పత్రాన్ని చదువుతున్నాము…", step1: "పేజీలను చదవడం", step2: "తేదీలు, మొత్తాలు, షరతులు వెతకడం", step3: "సులభమైన భాషలో రాయడం",
     listenTitle: "వినండి", listenSub: "సులభమైన భాషలో చదివి వినిపిస్తాము", stop: "ఆపు",
@@ -35,6 +36,7 @@ const UI = {
     uploadLede: "Any official paper: a government order, bill, rent agreement, bank letter, hospital discharge summary. Take a photo or send a PDF. We explain it in simple words and read it out loud.",
     pick: "Choose a photo or PDF", pickHint: "PDF, JPG or PNG · 2 pages or more · up to 25MB",
     explainIn: "Explain it in", orSample: "Or try a sample document:",
+    sampleLabels: { "samples/dlsa-recruitment-notice.pdf": "Government recruitment notice", "samples/ap-govt-tender-notice.pdf": "AP government tender (6 pages)", "samples/photo-of-printed-page.jpg": "Photo of a printed page" },
     privacy: "We do not keep your document unless you allow it. Tap “Delete everything” at any time.",
     working: "Reading the document…", step1: "Reading the pages", step2: "Finding dates, amounts and conditions", step3: "Writing it in simple words",
     listenTitle: "Listen", listenSub: "Read out loud in simple language", stop: "Stop",
@@ -102,7 +104,7 @@ for (const [code, strings] of Object.entries(EXTRA_UI)) {
   UI[code] = { ...UI.en, ...strings, kind: UI.en.kind, errors: UI.en.errors, suggestions: UI.en.suggestions };
 }
 
-const state = { lang: localStorage.getItem("ardham.lang") || "te", doc: null, pages: null, audio: null, speaking: false };
+const state = { lang: localStorage.getItem("ardham.lang") || "en", doc: null, pages: null, audio: null, speaking: false };
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -135,6 +137,10 @@ function applyLanguage() {
   });
   $$("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   $$("#langChips .chip").forEach((chip) => chip.classList.toggle("active", chip.dataset.lang === state.lang));
+  const sampleLabels = t("sampleLabels") || {};
+  $$("[data-sample]").forEach((btn) => {
+    btn.textContent = sampleLabels[btn.dataset.sample] || btn.dataset.name || btn.textContent;
+  });
   if (state.doc) renderDoc(state.doc);
 }
 
